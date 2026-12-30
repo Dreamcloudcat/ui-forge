@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release, for example v0.2.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Validate
+        run: npm run validate
+
+      - name: Test
+        run: npm test
+
+      - name: Check tag matches version
+        run: |
+          version="$(node -p "require('./manifest.json').version")"
+          if [ "v${version}" != "${TAG}" ]; then
+            echo "::error::Tag ${TAG} does not match manifest version v${version}"
+            exit 1
+          fi
+
+      - name: Create release directory, zip, and sha256
+        run: npm run release:prepare
+
+      - name: Extract release notes
+        run: |
+          version="${TAG#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md || { echo "::error::No CHANGELOG entry for ${version}"; exit 1; }
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-forge-${{ env.TAG }}
+          path: |
+            release/ui-forge-${{ env.TAG }}/ui-forge-${{ env.TAG }}.zip
+            release/ui-forge-${{ env.TAG }}/ui-forge-${{ env.TAG }}.zip.sha256
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$TAG" \
+            "release/ui-forge-${TAG}/ui-forge-${TAG}.zip" \
+            "release/ui-forge-${TAG}/ui-forge-${TAG}.zip.sha256" \
+            --title "UI Forge ${TAG}" \
+            --notes-file release-notes.md \
+            --verify-tag

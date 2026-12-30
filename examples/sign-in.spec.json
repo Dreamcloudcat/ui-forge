@@ -1,0 +1,40 @@
+{
+  "goal": "User can sign in with email and password and return to the page they requested.",
+  "pattern": "authentication",
+  "audience": { "primary": "Existing customers", "expertise": "mixed", "frequency": "occasional" },
+  "platform": ["web"],
+  "viewport": { "primary": "mobile", "min_width": 320 },
+  "stack": { "markup": "html", "styling": "css", "scripting": "vanilla-js" },
+  "tokens": {},
+  "layout": {
+    "type": "centered",
+    "regions": [
+      { "name": "header", "purpose": "Product name", "landmark": "banner", "priority": 2 },
+      { "name": "sign-in", "purpose": "Email and password form", "landmark": "main", "priority": 1 }
+    ],
+    "mobile": "Single column, full-width fields, form starts at the top so the keyboard does not cover submit."
+  },
+  "components": [
+    { "name": "Email", "purpose": "Identifier", "element": "input type=email autocomplete=username", "region": "sign-in" },
+    { "name": "Password", "purpose": "Secret", "element": "input type=password autocomplete=current-password", "region": "sign-in" },
+    { "name": "Show password", "purpose": "Check typing", "element": "button aria-pressed", "region": "sign-in" },
+    { "name": "Submit", "purpose": "Sign in", "element": "button type=submit", "region": "sign-in" }
+  ],
+  "states": {
+    "loading": { "description": "Submit shows progress text and blocks double submit.", "copy": "Signing in…" },
+    "empty": { "description": "Fields empty; email prefilled when known." },
+    "populated": { "description": "Password manager autofill works." },
+    "error": { "description": "Error summary at the top, email kept.", "copy": "Email or password is incorrect." },
+    "disabled": { "description": "Submit is never disabled for validation.", "not_applicable_reason": "No disabled controls on this page." },
+    "success": { "description": "Redirect to the requested page." },
+    "focus": { "description": "Email focused on load; visible focus ring on all controls." },
+    "mobile": { "description": "Full-width fields, form visible above the keyboard at 375x667." }
+  },
+  "constraints": ["No third-party scripts"],
+  "assumptions": ["No SSO providers"],
+  "acceptance": [
+    { "check": "Every field has the correct autocomplete value", "method": "automated" },
+    { "check": "Form can be completed with keyboard only", "method": "keyboard" },
+    { "check": "Submit visible above the keyboard at 375x667", "method": "resize" }
+  ]
+}

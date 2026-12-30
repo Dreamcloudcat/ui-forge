@@ -1,0 +1,18 @@
+{
+  "name": "ui-forge",
+  "version": "0.2.0",
+  "description": "UI design knowledge base and agent skill for task-first, accessible, state-complete UI.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node src/build-context.mjs",
+    "validate": "node src/validate.mjs",
+    "test": "node --test test/",
+    "check": "npm run build && npm run validate && npm test",
+    "release:prepare": "node src/prepare-release.mjs"
+  }
+}

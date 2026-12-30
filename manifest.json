@@ -1,0 +1,21 @@
+{
+  "name": "ui-forge",
+  "displayName": "UI Forge",
+  "version": "0.2.0",
+  "description": "UI design knowledge base and agent skill that makes AI agents produce task-first, accessible, state-complete UI.",
+  "license": "MIT",
+  "coreOrder": ["core/ui-rules.md", "core/anti-patterns.md"],
+  "sources": {
+    "core": "core",
+    "knowledge": "knowledge",
+    "skill": "skill/SKILL.md",
+    "tokens": "tokens/tokens.json",
+    "schema": "schemas/ui-spec.schema.json"
+  },
+  "outputs": {
+    "knowledge": "dist/ui-knowledge.md",
+    "skill": "dist/ui-skill.md",
+    "adapters": "dist/adapters"
+  },
+  "adapters": ["claude", "cursor", "codex", "chatgpt", "gemini", "generic"]
+}

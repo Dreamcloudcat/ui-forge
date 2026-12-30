@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ui-forge.local/schemas/ui-spec.schema.json",
+  "title": "UI Forge UI spec",
+  "description": "Structured design spec an agent produces in the '## Design spec' section before writing code. Default values live in tokens/tokens.json; this schema only describes shape.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "goal",
+    "audience",
+    "platform",
+    "viewport",
+    "stack",
+    "tokens",
+    "layout",
+    "components",
+    "states",
+    "constraints",
+    "acceptance"
+  ],
+  "properties": {
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "description": "The primary user task in one sentence, written as 'User can <verb> <object> <condition>'."
+    },
+    "pattern": {
+      "type": "string",
+      "description": "Pattern id from knowledge/patterns, for example 'data-table'."
+    },
+    "audience": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary"],
+      "properties": {
+        "primary": { "type": "string" },
+        "expertise": { "enum": ["novice", "intermediate", "expert", "mixed"] },
+        "frequency": { "enum": ["once", "occasional", "daily", "continuous"] }
+      }
+    },
+    "platform": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["web", "desktop-web", "mobile-web", "ios", "android", "desktop-app"] }
+    },
+    "viewport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "min_width"],
+      "properties": {
+        "primary": { "enum": ["mobile", "tablet", "desktop"] },
+        "min_width": { "type": "integer", "minimum": 280, "description": "Smallest supported CSS width in px." },
+        "max_width": { "type": "integer", "minimum": 320 }
+      }
+    },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["markup", "styling"],
+      "properties": {
+        "markup": { "type": "string", "description": "For example 'html', 'react', 'vue', 'svelte'." },
+        "styling": { "type": "string", "description": "For example 'css', 'css-modules', 'tailwind'." },
+        "scripting": { "type": "string" },
+        "libraries": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "description": "Token overrides keyed by dotted path, for example {\"color.accent\": \"#0b6e4f\"}. Omitted keys use tokens/tokens.json.",
+      "additionalProperties": {
+        "type": ["string", "number"]
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "regions"],
+      "properties": {
+        "type": { "enum": ["single-column", "sidebar-main", "split", "master-detail", "grid", "wizard", "centered"] },
+        "regions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "purpose"],
+            "properties": {
+              "name": { "type": "string" },
+              "purpose": { "type": "string" },
+              "landmark": { "enum": ["banner", "navigation", "main", "complementary", "contentinfo", "search", "form", "region"] },
+              "priority": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "mobile": { "type": "string", "description": "How the layout changes below breakpoint.sm." }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "purpose"],
+        "properties": {
+          "name": { "type": "string" },
+          "purpose": { "type": "string", "description": "Which user task this component serves." },
+          "element": { "type": "string", "description": "Native HTML element or ARIA pattern, for example 'table', 'dialog', 'combobox'." },
+          "region": { "type": "string" }
+        }
+      }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["loading", "empty", "populated", "error", "disabled", "success", "focus", "mobile"],
+      "properties": {
+        "loading": { "$ref": "#/$defs/state" },
+        "empty": { "$ref": "#/$defs/state" },
+        "populated": { "$ref": "#/$defs/state" },
+        "error": { "$ref": "#/$defs/state" },
+        "disabled": { "$ref": "#/$defs/state" },
+        "success": { "$ref": "#/$defs/state" },
+        "focus": { "$ref": "#/$defs/state" },
+        "mobile": { "$ref": "#/$defs/state" }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Hard limits from the brief: brand, browser support, performance budget, content length."
+    },
+    "assumptions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "acceptance": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check", "method"],
+        "properties": {
+          "check": { "type": "string" },
+          "method": { "enum": ["visual", "keyboard", "screen-reader", "automated", "resize", "content"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "trigger": { "type": "string" },
+        "copy": { "type": "string", "description": "Exact user-facing text, if any." },
+        "not_applicable_reason": { "type": "string" }
+      }
+    }
+  }
+}

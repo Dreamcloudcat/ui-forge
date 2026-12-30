@@ -1,0 +1,7 @@
+---
+description: UI Forge v{{version}}. Apply when designing, building, or reviewing UI, pages, screens, or components.
+globs: ["**/*.html", "**/*.css", "**/*.jsx", "**/*.tsx", "**/*.vue", "**/*.svelte"]
+alwaysApply: false
+---
+
+<!-- include:skill -->

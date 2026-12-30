@@ -1,0 +1,153 @@
+{
+  "name": "ui-forge",
+  "version": "0.2.0",
+  "generator": "src/build-context.mjs",
+  "sources": [
+    {
+      "path": "adapters/chatgpt/custom-instructions.md",
+      "sha256": "00840c2efec0c6847667484827eff39c8b5328676aef7b402982dd081514c50b"
+    },
+    {
+      "path": "adapters/claude/ui-forge/SKILL.md",
+      "sha256": "2eda92f17d0c2f79400349d17a94e09ad30e840a206224421e7fbfef6d78fa35"
+    },
+    {
+      "path": "adapters/claude/ui-forge/ui-knowledge.md",
+      "sha256": "78fbd2c808f1b4deb160312561fdca9a0a887ba774df1564954d0888f31e8089"
+    },
+    {
+      "path": "adapters/codex/AGENTS.md",
+      "sha256": "5d7d467e182af6e7523ecd9e7ebd7d979017ea4ae135788c6b26acd74cccf079"
+    },
+    {
+      "path": "adapters/cursor/.cursor/rules/ui-forge.mdc",
+      "sha256": "25def9a896644f72683ebf63d13a1581af77de9b65ea1b1cfb65e7331484b174"
+    },
+    {
+      "path": "adapters/gemini/GEMINI.md",
+      "sha256": "a8b5b69bdda8d1f23155969588800c9a18ca587f2e93e90ce372ec9f474819e1"
+    },
+    {
+      "path": "adapters/generic/system-prompt.md",
+      "sha256": "3fcb83646aa255bc60c5a72edbf04c65377c6156077679576bfb4d1fed281ae5"
+    },
+    {
+      "path": "core/anti-patterns.md",
+      "sha256": "94f74b1e8c4ebabee5401a44143c4c87a582121a551ea033232965c0507f84aa"
+    },
+    {
+      "path": "core/ui-rules.md",
+      "sha256": "6e7f594186ba39c31b1a8cddffca809c91044b0d0a0b2be3548ee76bbc384738"
+    },
+    {
+      "path": "knowledge/patterns/activity-feed.md",
+      "sha256": "fd6235d2e53c4e5ae2e3b083684f85cb223b5afb5ac572f26157e64f1510a86b"
+    },
+    {
+      "path": "knowledge/patterns/authentication.md",
+      "sha256": "d2da30ffbc96844dc59029fd4903ee9142868a03456f48cba25c8d70747c9bed"
+    },
+    {
+      "path": "knowledge/patterns/checkout.md",
+      "sha256": "378432f16b9cdd496043c500256da57c6fceaefdd38ab51a56fdbe813d2d5e8d"
+    },
+    {
+      "path": "knowledge/patterns/dashboard.md",
+      "sha256": "c1a2cee6f4ed9025c6016c2013b5bb811218126d2d43dc8707b641d28af6019b"
+    },
+    {
+      "path": "knowledge/patterns/data-table.md",
+      "sha256": "578eb1e46b821b58272f24ce44ee00c2c1102652b3313b20041e20278aea42bc"
+    },
+    {
+      "path": "knowledge/patterns/detail-page.md",
+      "sha256": "6366dfeffc1792fbc90e781a2da0cd79add7f284071a81f3f7bf10055af53dc3"
+    },
+    {
+      "path": "knowledge/patterns/empty-and-error-states.md",
+      "sha256": "7f1b951d579757fcd71e043a9b65e68fcf78a8578af583f3f2e1cabda8deb746"
+    },
+    {
+      "path": "knowledge/patterns/file-management.md",
+      "sha256": "819d89e8acc7a759ac5fbacf8763e01e81b889d4bb5577d5afa773a4d1aecf6d"
+    },
+    {
+      "path": "knowledge/patterns/form.md",
+      "sha256": "8da12cfc5a749586d8573f9856161a2dff4be1e4c6a09e7692bdf6bfb396dfe1"
+    },
+    {
+      "path": "knowledge/patterns/marketing-landing.md",
+      "sha256": "bf1b7fe20f7ba9cd02a9da66a4ff9dfe792c14e983fe35d8946efcf77c10f570"
+    },
+    {
+      "path": "knowledge/patterns/notifications.md",
+      "sha256": "97cb44e9d54d1654e4a1fb6082e494fc4a4f9b366ddc492d149c090b618708ac"
+    },
+    {
+      "path": "knowledge/patterns/onboarding.md",
+      "sha256": "f2b409c91bca24635a1ff5510f607c384dd079cd26a2b4e6c7e89dd1aefd42c5"
+    },
+    {
+      "path": "knowledge/patterns/pricing.md",
+      "sha256": "9a49b1ca9dd54e7416889b14d3a59a6431fe17c2733d9fe6cff37aa9bfbb1610"
+    },
+    {
+      "path": "knowledge/patterns/search-and-filter.md",
+      "sha256": "4eebba15a760a2d432eeea716600286fa3ceb79c3c91ede3a2961781114ca1c3"
+    },
+    {
+      "path": "knowledge/patterns/settings.md",
+      "sha256": "484e87a51405650f6e28cbc60dd53ca77731945126295c67d2de5203038f6c63"
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "cf8005de5fcb502743f1bd77bcfbc421d80a822dc7567f642f1774c6b5589c86"
+    },
+    {
+      "path": "skill/SKILL.md",
+      "sha256": "42b32988dd656b68b45ba12bd369ff66a84e6e184d986fbff69f88d8ddc68e29"
+    },
+    {
+      "path": "tokens/tokens.json",
+      "sha256": "f54a6696e0436f6cfbbd32dba85c5878fc7eebe3eb5b0a3ba5cd65176a32b730"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "dist/adapters/chatgpt/custom-instructions.md",
+      "sha256": "b07d8ac3602c1466b5f0150646737231a99413d898f945b88028a8af220034cb"
+    },
+    {
+      "path": "dist/adapters/claude/ui-forge/SKILL.md",
+      "sha256": "3e23de2d54a18d7fb3f8e44d3c27af3f6eeaa7e22c0bd5fad38df92e96fcc327"
+    },
+    {
+      "path": "dist/adapters/claude/ui-forge/ui-knowledge.md",
+      "sha256": "630045b7681c78b540f3e7cd1e2088722fd993a9979ff0c722b2c5c2188f5aa2"
+    },
+    {
+      "path": "dist/adapters/codex/AGENTS.md",
+      "sha256": "31008ce629f0d1a5af45b86a56c41664d3284f6cf5107a87839409906c446457"
+    },
+    {
+      "path": "dist/adapters/cursor/.cursor/rules/ui-forge.mdc",
+      "sha256": "6e2d9098eec015727e85baa3d689dd26cdb8f1491a7e6943768e6c8ed627e63c"
+    },
+    {
+      "path": "dist/adapters/gemini/GEMINI.md",
+      "sha256": "ac839f5d4b8861e953da45731a16881603357977b91ac131d050f1d7cb4b5363"
+    },
+    {
+      "path": "dist/adapters/generic/system-prompt.md",
+      "sha256": "d3c33cbc37b747c6836c46597833f5fc361ec7be48dac464fda30be4b20a3adf"
+    },
+    {
+      "path": "dist/ui-knowledge.md",
+      "sha256": "630045b7681c78b540f3e7cd1e2088722fd993a9979ff0c722b2c5c2188f5aa2"
+    },
+    {
+      "path": "dist/ui-skill.md",
+      "sha256": "c0c4931d97b336f77f90dcbfb16d04ef89d5b4371053045f12ed05d6ab4a50d4"
+    }
+  ]
+}
