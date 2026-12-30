@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { prepareRelease, REQUIRED_RELEASE_FILES } from '../src/prepare-release.mjs';
 import { sha256 } from '../src/lib.mjs';
-import { makeFixture } from './helpers.mjs';
+import { makeFixture } from '../src/fixture.mjs';
 
 const hasZip = spawnSync('zip', ['-v']).status === 0;
 

@@ -1,7 +1,7 @@
 import { cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { REPO_ROOT } from '../src/lib.mjs';
+import { REPO_ROOT } from './lib.mjs';
 
 const COPY = ['manifest.json', 'package.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'core', 'knowledge', 'skill', 'adapters', 'tokens', 'schemas', 'src', 'docs'];
 

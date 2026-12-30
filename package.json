@@ -11,7 +11,7 @@
   "scripts": {
     "build": "node src/build-context.mjs",
     "validate": "node src/validate.mjs",
-    "test": "node --test test/",
+    "test": "node --test",
     "check": "npm run build && npm run validate && npm test",
     "release:prepare": "node src/prepare-release.mjs"
   }

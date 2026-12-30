@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildAll, writeBuild } from '../src/build-context.mjs';
 import { listFiles, parseFrontmatter, readText, SKILL_OUTPUT_SECTIONS } from '../src/lib.mjs';
-import { makeFixture } from './helpers.mjs';
+import { makeFixture } from '../src/fixture.mjs';
 
 test('build generates ui-knowledge.md and ui-skill.md', (t) => {
   const { root, cleanup } = makeFixture();

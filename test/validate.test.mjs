@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { validate } from '../src/validate.mjs';
 import { writeBuild } from '../src/build-context.mjs';
 import { flattenTokens, readJson, REPO_ROOT } from '../src/lib.mjs';
-import { makeFixture } from './helpers.mjs';
+import { makeFixture } from '../src/fixture.mjs';
 
 const messages = (errors) => errors.map((e) => `${e.file}: ${e.message}`).join('\n');
 
