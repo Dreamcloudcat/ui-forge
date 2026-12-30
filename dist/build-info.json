@@ -101,7 +101,7 @@
     },
     {
       "path": "manifest.json",
-      "sha256": "cf8005de5fcb502743f1bd77bcfbc421d80a822dc7567f642f1774c6b5589c86"
+      "sha256": "4250dee27dd011a3d4dce9beac97f586fe9696a544c2aefc6fdfeb89e3ba090a"
     },
     {
       "path": "skill/SKILL.md",
@@ -140,6 +140,10 @@
     {
       "path": "dist/adapters/generic/system-prompt.md",
       "sha256": "d3c33cbc37b747c6836c46597833f5fc361ec7be48dac464fda30be4b20a3adf"
+    },
+    {
+      "path": "dist/tokens.css",
+      "sha256": "ba5464901d35cf3ecb2e59864d20207f5dff7679fb1ac8f528f9776af5020fae"
     },
     {
       "path": "dist/ui-knowledge.md",

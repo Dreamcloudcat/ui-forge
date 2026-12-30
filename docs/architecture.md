@@ -17,7 +17,9 @@
 | `tokens/tokens.json` | Default values in Design Tokens Community Group format |
 | `schemas/ui-spec.schema.json` | Shape of a machine-readable design spec |
 | `adapters/<platform>/...` | Install templates with include markers |
-| `manifest.json` | Name, version, core file order |
+| `examples/` | Sample spec (validated against the schema) and live demos for the site |
+| `site/assets/` | Site CSS, JS, and self-hosted font |
+| `manifest.json` | Name, version, core file order, repository and site URLs |
 
 ## Single source of default values
 
@@ -34,13 +36,20 @@ The schema describes shape only and contains no defaults, so it cannot conflict 
 3. Parses frontmatter, substitutes tokens, and demotes headings one level so each card nests under the combined document's `#` title.
 4. Writes `dist/ui-knowledge.md` (contents, core, knowledge, token table) and `dist/ui-skill.md` (skill plus core rules).
 5. Renders each file in `adapters/` by replacing `{{version}}`, tokens, and `<!-- include:<key> -->` markers.
-6. Writes `dist/build-info.json` with SHA-256 hashes of every source and output.
+6. Writes `dist/tokens.css`, the tokens as CSS custom properties.
+7. Writes `dist/build-info.json` with SHA-256 hashes of every source and output.
 
 The build deletes `dist/` first, writes no timestamps, and sorts every list, so two builds of the same sources are identical.
 
 ## Validation
 
 `src/validate.mjs` exports `validate(root)` returning `{ file, message }` failures. The CLI exits 1 when any exist. The last check rebuilds in memory and compares with `dist/`, which catches edits to sources without a rebuild and stale files.
+
+## Site
+
+`src/build-site.mjs` renders the same sources into `_site/` with `src/markdown.mjs`, a small renderer that escapes all text. It writes the home page, a page per pattern card, the rules, the tokens, and a 404 page, and copies the demos from `examples/demos/`. Demos load `dist/tokens.css`, so they use the same values agents are told to use. Each demo declares its pattern with `<meta name="ui-forge:pattern">` and its states in `window.DEMO_STATES`; `_states.js` drives them and reports the current state to the home page bench with `postMessage`, accepting messages only from the same origin.
+
+The site is built like `dist/`: no timestamps, sorted output. `.github/workflows/pages.yml` runs the checks, builds the site, and deploys it to GitHub Pages on every push to `main`.
 
 ## Release
 

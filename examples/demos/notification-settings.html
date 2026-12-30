@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notification settings · UI Forge demo (settings)</title>
+  <meta name="ui-forge:pattern" content="settings">
+  <link rel="stylesheet" href="../../dist/tokens.css">
+  <link rel="stylesheet" href="_shared.css">
+  <style>
+    .shell { max-width: var(--size-container-max); margin: 0 auto; padding: var(--spacing-5) var(--spacing-4) var(--spacing-8); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-6); }
+    @container page (min-width: 768px) { .shell { grid-template-columns: var(--size-sidebar) minmax(0, 720px); } }
+    .side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--spacing-1); }
+    .side a { display: block; padding: var(--spacing-2) var(--spacing-3); border-radius: var(--radius-md); color: var(--color-text); text-decoration: none; font-size: var(--typography-size-sm); }
+    .side a:hover { background: var(--color-surface-subtle); }
+    .side a[aria-current="page"] { background: var(--color-accent-subtle); color: var(--color-accent-hover); font-weight: var(--typography-weight-semibold); }
+    @container page (max-width: 767.98px) {
+      .side ul { display: flex; overflow-x: auto; gap: var(--spacing-2); padding-bottom: var(--spacing-1); }
+      .side a { white-space: nowrap; border: 1px solid var(--color-border); }
+    }
+    .intro p { margin-top: var(--spacing-1); }
+    .group { margin-top: var(--spacing-6); padding-top: var(--spacing-5); border-top: 1px solid var(--color-border); }
+    .group h2 { margin-bottom: var(--spacing-1); }
+    .row { display: grid; gap: var(--spacing-2); padding: var(--spacing-4) 0; border-bottom: 1px solid var(--color-border); }
+    .row:last-of-type { border-bottom: 0; }
+    @container page (min-width: 768px) { .row { grid-template-columns: 1fr auto; align-items: center; gap: var(--spacing-5); } }
+    .row .name { font-weight: var(--typography-weight-medium); }
+    .row .help { font-size: var(--typography-size-sm); color: var(--color-text-muted); margin-top: var(--spacing-1); }
+    .row .saved { font-size: var(--typography-size-sm); color: var(--color-success); min-height: 1.5em; }
+    .row .failed { font-size: var(--typography-size-sm); color: var(--color-danger); }
+    .control { display: flex; align-items: center; gap: var(--spacing-3); justify-content: flex-start; }
+    @container page (min-width: 768px) { .control { justify-content: flex-end; } }
+
+    /* Switch: radius.full is allowed here because it signals a toggle. */
+    .switch {
+      position: relative; width: 44px; height: 24px; flex: none;
+      border: 1px solid var(--color-border-strong); border-radius: var(--radius-full);
+      background: var(--color-surface-subtle); cursor: pointer; padding: 0;
+      transition: background var(--motion-duration-fast) var(--motion-easing-standard);
+    }
+    .switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+      border-radius: var(--radius-full); background: var(--color-text-muted);
+      transition: transform var(--motion-duration-fast) var(--motion-easing-standard);
+    }
+    .switch[aria-checked="true"] { background: var(--color-accent); border-color: var(--color-accent); }
+    .switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--color-accent-contrast); }
+    .switch[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+    .switch-state { font-size: var(--typography-size-sm); color: var(--color-text-muted); min-width: 2em; }
+    @media (pointer: coarse) { .switch { min-height: 24px; } .switch::before { content: ""; position: absolute; inset: -10px; } }
+
+    .digest { display: grid; gap: var(--spacing-3); max-width: 420px; }
+    .digest-actions { display: flex; align-items: center; gap: var(--spacing-3); flex-wrap: wrap; }
+    .unsaved { font-size: var(--typography-size-sm); color: var(--color-warning); }
+
+    .danger { margin-top: var(--spacing-7); padding: var(--spacing-4); border: 1px solid var(--color-danger); border-radius: var(--radius-md); }
+    .danger h2 { color: var(--color-danger); }
+    .danger p { margin: var(--spacing-1) 0 var(--spacing-3); font-size: var(--typography-size-sm); }
+    .btn-danger { border-color: var(--color-danger); color: var(--color-danger); }
+    .btn-danger:hover { background: var(--color-danger-subtle); color: var(--color-danger); }
+
+    dialog { border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-5); max-width: 420px; width: calc(100% - var(--spacing-6)); box-shadow: var(--elevation-3); }
+    dialog::backdrop { background: var(--color-overlay); }
+    dialog form { display: grid; gap: var(--spacing-4); }
+    .dialog-actions { display: flex; gap: var(--spacing-2); justify-content: flex-end; flex-wrap: wrap; }
+
+    .skel-row { padding: var(--spacing-4) 0; border-bottom: 1px solid var(--color-border); display: grid; gap: var(--spacing-2); }
+    .managed { font-size: var(--typography-size-sm); color: var(--color-text-muted); }
+  </style>
+</head>
+<body>
+  <div class="state-bar" role="region" aria-label="Demo controls"></div>
+
+  <div class="shell">
+    <nav class="side" aria-label="Settings">
+      <ul>
+        <li><a href="#profile">Profile</a></li>
+        <li><a href="#workspace">Workspace</a></li>
+        <li><a href="#notifications" aria-current="page">Notifications</a></li>
+        <li><a href="#billing">Billing</a></li>
+        <li><a href="#security">Security</a></li>
+      </ul>
+    </nav>
+
+    <main id="main">
+      <div class="intro">
+        <h1 id="page-title" tabindex="-1">Notifications</h1>
+        <p class="muted">Choose which events reach you by email. In-app notifications are always on.</p>
+      </div>
+
+      <div id="load-error" class="notice" data-tone="danger" role="alert" hidden style="margin-top: var(--spacing-5)">
+        <strong>Couldn't load your notification settings.</strong>
+        <p class="small">Nothing was changed. Try again in a moment.</p>
+        <div><button class="btn" type="button" id="retry">Retry loading settings</button></div>
+      </div>
+
+      <section class="group" aria-labelledby="email-h" id="email-group">
+        <h2 id="email-h">Email notifications</h2>
+        <p class="small muted">Each switch saves as soon as you change it.</p>
+        <div id="rows"></div>
+      </section>
+
+      <section class="group" aria-labelledby="digest-h" id="digest-group">
+        <h2 id="digest-h">Weekly summary</h2>
+        <form class="digest" id="digest-form">
+          <div class="field">
+            <label for="digest-day">Send on</label>
+            <select class="input" id="digest-day">
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="digest-to">Send to</label>
+            <p class="hint" id="digest-to-hint">Separate several addresses with commas.</p>
+            <input class="input" id="digest-to" type="text" inputmode="email" autocomplete="email" aria-describedby="digest-to-hint" value="ana.ruiz@northwind.co">
+          </div>
+          <div class="digest-actions">
+            <button class="btn" type="submit" id="digest-save">Save summary settings</button>
+            <span class="unsaved" id="unsaved" hidden>Unsaved changes</span>
+            <span class="saved small" id="digest-saved" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="danger" aria-labelledby="danger-h">
+        <h2 id="danger-h">Turn off all email</h2>
+        <p class="muted">Stops every email except security alerts and receipts. You can turn them back on here.</p>
+        <button class="btn btn-danger" type="button" id="all-off">Turn off all email</button>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="confirm" aria-labelledby="confirm-h">
+    <form method="dialog">
+      <h2 id="confirm-h">Turn off all email notifications?</h2>
+      <p class="small">You will stop getting invoice, payment, and team emails. Security alerts and receipts still arrive.</p>
+      <div class="dialog-actions">
+        <button class="btn" value="cancel" autofocus>Keep notifications</button>
+        <button class="btn btn-danger" value="confirm">Turn off all email</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const SETTINGS = [
+      { id: 'overdue', name: 'Invoice overdue', help: 'The day an invoice passes its due date.', on: true },
+      { id: 'paid', name: 'Payment received', help: 'When a customer pays all or part of an invoice.', on: true },
+      { id: 'viewed', name: 'Invoice viewed', help: 'The first time a customer opens an invoice link.', on: false },
+      { id: 'team', name: 'Team changes', help: 'When someone joins, leaves, or changes role.', on: false, managed: true },
+    ];
+    const $ = (id) => document.getElementById(id);
+    let mode = 'populated';
+
+    window.DEMO_STATES = [
+      { id: 'populated', label: 'Populated', note: 'Switches save immediately and confirm with “Saved”. The summary form saves as a section.' },
+      { id: 'loading', label: 'Loading', note: 'Switches never show a wrong default while loading. Skeletons replace them.' },
+      { id: 'empty', label: 'Empty', note: 'Not applicable for switches: every setting has a value. Shown here as all-off.' },
+      { id: 'error', label: 'Error', note: 'Flip a switch: the save fails, the switch reverts, and the reason sits next to it.' },
+      { id: 'disabled', label: 'Disabled', note: '“Team changes” is controlled by an admin, and says so instead of greying out silently.' },
+      { id: 'success', label: 'Success', note: '“Saved” appears next to the control for 5 seconds and is announced.' },
+      { id: 'focus', label: 'Focus', note: 'Tab through: switches toggle with Space, the dialog traps focus and closes on Escape.' },
+      { id: 'mobile', label: 'Mobile', note: 'Below 768 px the section nav becomes a scrolling row; labels sit above controls.' },
+    ];
+
+    function renderRows(list, opts = {}) {
+      $('rows').innerHTML = '';
+      for (const s of list) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        const locked = s.managed && opts.showManaged;
+        row.innerHTML = `
+          <div>
+            <div class="name" id="${s.id}-name">${s.name}</div>
+            <div class="help" id="${s.id}-help">${s.help}${locked ? ' <span class="managed">Managed by your workspace admin.</span>' : ''}</div>
+          </div>
+          <div class="control">
+            <span class="saved" id="${s.id}-saved" role="status"></span>
+            <span class="switch-state" aria-hidden="true">${s.on ? 'On' : 'Off'}</span>
+            <button class="switch" type="button" role="switch" aria-checked="${s.on}" data-id="${s.id}"
+              aria-labelledby="${s.id}-name" aria-describedby="${s.id}-help" ${locked ? 'aria-disabled="true"' : ''}></button>
+          </div>`;
+        $('rows').append(row);
+      }
+    }
+
+    function skeleton() {
+      $('rows').innerHTML = Array.from({ length: 4 }, () => `<div class="skel-row"><span class="skeleton" style="width:40%"></span><span class="skeleton" style="width:65%"></span></div>`).join('');
+      $('rows').setAttribute('aria-busy', 'true');
+    }
+
+    window.renderState = function (id) {
+      mode = id;
+      $('load-error').hidden = true; $('email-group').hidden = false; $('digest-group').hidden = false;
+      $('rows').removeAttribute('aria-busy'); $('unsaved').hidden = true; $('digest-saved').textContent = '';
+      const data = SETTINGS.map((s) => ({ ...s }));
+      if (id === 'loading') return skeleton();
+      if (id === 'empty') data.forEach((s) => (s.on = false));
+      renderRows(data, { showManaged: id === 'disabled' || id === 'populated' || id === 'focus' || id === 'mobile' || id === 'success' || id === 'error' });
+      if (id === 'success') flash('paid', 'Saved');
+      if (id === 'focus') window.demoFocus(document.querySelector('.switch'));
+    };
+
+    function flash(id, text) {
+      const el = $(`${id}-saved`);
+      if (!el) return;
+      el.className = 'saved'; el.textContent = text;
+      clearTimeout(flash[id]); flash[id] = setTimeout(() => (el.textContent = ''), 5000);
+    }
+
+    $('rows').addEventListener('click', (e) => {
+      const sw = e.target.closest('.switch');
+      if (!sw || sw.getAttribute('aria-disabled') === 'true') return;
+      const next = sw.getAttribute('aria-checked') !== 'true';
+      const label = sw.parentElement.querySelector('.switch-state');
+      sw.setAttribute('aria-checked', String(next)); label.textContent = next ? 'On' : 'Off';
+      const id = sw.dataset.id;
+      setTimeout(() => {
+        if (mode === 'error') {
+          sw.setAttribute('aria-checked', String(!next)); label.textContent = !next ? 'On' : 'Off';
+          const el = $(`${id}-saved`); el.className = 'failed'; el.textContent = "Couldn't save. Try again.";
+        } else flash(id, 'Saved');
+      }, 400);
+    });
+
+    $('digest-form').addEventListener('input', () => { $('unsaved').hidden = false; $('digest-saved').textContent = ''; });
+    $('digest-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      $('unsaved').hidden = true; $('digest-saved').textContent = 'Saved';
+      setTimeout(() => ($('digest-saved').textContent = ''), 5000);
+    });
+
+    const dlg = $('confirm');
+    $('all-off').addEventListener('click', () => dlg.showModal());
+    dlg.addEventListener('close', () => {
+      $('all-off').focus();
+      if (dlg.returnValue !== 'confirm') return;
+      document.querySelectorAll('.switch:not([aria-disabled="true"])').forEach((sw) => {
+        sw.setAttribute('aria-checked', 'false'); sw.parentElement.querySelector('.switch-state').textContent = 'Off';
+      });
+      flash('overdue', 'All email off');
+    });
+    $('retry').addEventListener('click', () => window.renderState('populated'));
+  </script>
+  <script src="_states.js"></script>
+</body>
+</html>

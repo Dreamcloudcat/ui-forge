@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Website built by `npm run site` and deployed to GitHub Pages by `.github/workflows/pages.yml`. It shows every pattern card, the core rules, and the tokens, and has a state bench where three live demos (data table, sign-in, settings) switch through all eight states.
+- `dist/tokens.css`: tokens as CSS custom properties with a reduced-motion override. Included in the release.
+- Validator checks token color contrast against `contrast.text` and `contrast.ui`, and validates `examples/*.spec.json` against the schema.
+- `npm run preview` serves the built site locally.
+- Tests for the Markdown renderer, site build, schema validator, and contrast check.
+
+### Changed
+
+- The release zip now includes `examples/` and `tokens.css`.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added

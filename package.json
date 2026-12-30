@@ -10,9 +10,16 @@
   },
   "scripts": {
     "build": "node src/build-context.mjs",
+    "site": "node src/build-site.mjs",
     "validate": "node src/validate.mjs",
     "test": "node --test",
-    "check": "npm run build && npm run validate && npm test",
-    "release:prepare": "node src/prepare-release.mjs"
-  }
+    "check": "npm run build && npm run validate && npm test && npm run site",
+    "release:prepare": "node src/prepare-release.mjs",
+    "preview": "node src/serve.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dreamcloudcat/ui-forge.git"
+  },
+  "homepage": "https://dreamcloudcat.github.io/ui-forge/"
 }

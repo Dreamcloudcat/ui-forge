@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import {
   REPO_ROOT, readText, readJson, listFiles, parseFrontmatter, extractHeadings, flattenTokens,
   REQUIRED_STATES, PATTERN_SECTIONS, SKILL_OUTPUT_SECTIONS, CORE_RULE_SECTIONS, compareStrings,
+  sectionText, contrastRatio, validateSchema,
 } from './lib.mjs';
 import { buildAll } from './build-context.mjs';
 
@@ -214,6 +215,27 @@ export function validate(root = REPO_ROOT, { checkDist = true } = {}) {
     }
   }
 
+  // 8b. Color contrast: every text and status color meets contrast.text on every background it may sit on.
+  if (flat) {
+    const minText = Number(flat['contrast.text'] ?? 4.5);
+    const minUi = Number(flat['contrast.ui'] ?? 3);
+    const backgrounds = Object.keys(flat).filter((k) => /^color\.(bg|surface|surface-subtle|[a-z]+-subtle)$/.test(k));
+    const foregrounds = ['color.text', 'color.text-muted', 'color.accent', 'color.accent-hover', 'color.danger', 'color.warning', 'color.success'];
+    const hex = (k) => (/^#[0-9a-f]{6}$/i.test(String(flat[k])) ? String(flat[k]) : null);
+    for (const fg of foregrounds.filter(hex)) {
+      for (const bg of backgrounds.filter(hex)) {
+        const ratio = contrastRatio(hex(fg), hex(bg));
+        if (ratio < minText) fail('tokens/tokens.json', `${fg} on ${bg} is ${ratio.toFixed(2)}:1, below ${minText}:1`);
+      }
+    }
+    for (const [fg, bg, min] of [['color.accent-contrast', 'color.accent', minText], ['color.border-strong', 'color.bg', minUi], ['color.focus', 'color.bg', minUi]]) {
+      if (hex(fg) && hex(bg)) {
+        const ratio = contrastRatio(hex(fg), hex(bg));
+        if (ratio < min) fail('tokens/tokens.json', `${fg} on ${bg} is ${ratio.toFixed(2)}:1, below ${min}:1`);
+      }
+    }
+  }
+
   // 9. Schema
   const schema = json['schemas/ui-spec.schema.json'];
   if (schema) {
@@ -226,6 +248,22 @@ export function validate(root = REPO_ROOT, { checkDist = true } = {}) {
     const stateReq = props.states?.required || [];
     for (const state of REQUIRED_STATES) {
       if (!stateReq.includes(state)) fail('schemas/ui-spec.schema.json', `states.required is missing "${state}"`);
+    }
+  }
+
+  // 9b. Example specs match the schema, and reference real patterns and tokens.
+  if (schema) {
+    for (const file of listFiles(root, 'examples', '.spec.json')) {
+      let spec;
+      try {
+        spec = readJson(join(root, file));
+      } catch (err) {
+        fail(file, `invalid JSON: ${err.message}`);
+        continue;
+      }
+      for (const msg of validateSchema(schema, spec)) fail(file, `schema: ${msg}`);
+      if (spec.pattern && patternIds.size && !patternIds.has(spec.pattern)) fail(file, `pattern "${spec.pattern}" is not a knowledge/patterns id`);
+      if (flat) for (const key of Object.keys(spec.tokens || {})) if (!(key in flat)) fail(file, `token override "${key}" is not in tokens/tokens.json`);
     }
   }
 
@@ -262,22 +300,6 @@ export function validate(root = REPO_ROOT, { checkDist = true } = {}) {
   }
 
   return errors;
-}
-
-/** Text of a "## name" section until the next h2, or null if absent. Ignores headings inside code fences. */
-function sectionText(body, name) {
-  const lines = body.split('\n');
-  let inFence = false;
-  let start = -1;
-  for (let i = 0; i < lines.length; i++) {
-    if (/^\s*(```|~~~)/.test(lines[i])) inFence = !inFence;
-    if (inFence) continue;
-    if (/^## /.test(lines[i])) {
-      if (start !== -1) return lines.slice(start, i).join('\n');
-      if (lines[i].slice(3).trim() === name) start = i + 1;
-    }
-  }
-  return start === -1 ? null : lines.slice(start).join('\n');
 }
 
 function stripCode(body) {

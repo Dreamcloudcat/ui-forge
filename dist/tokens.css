@@ -1,0 +1,87 @@
+/* UI Forge v0.2.0 design tokens. Generated from tokens/tokens.json by src/build-context.mjs. Do not edit. */
+:root {
+  --breakpoint-lg: 1024px;
+  --breakpoint-md: 768px;
+  --breakpoint-sm: 640px;
+  --breakpoint-xl: 1280px;
+  --color-accent: #1f5fbf;
+  --color-accent-contrast: #ffffff;
+  --color-accent-hover: #184c99;
+  --color-accent-subtle: #eaf1fb;
+  --color-bg: #ffffff;
+  --color-border: #d9dde3;
+  --color-border-strong: #8b94a1;
+  --color-danger: #b42318;
+  --color-danger-subtle: #fdecea;
+  --color-focus: #1f5fbf;
+  --color-overlay: rgba(16, 24, 40, 0.48);
+  --color-success: #17733a;
+  --color-success-subtle: #e8f5ec;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f6f7f9;
+  --color-text: #1a1d21;
+  --color-text-inverse: #ffffff;
+  --color-text-muted: #555e6b;
+  --color-warning: #8a5a00;
+  --color-warning-subtle: #fdf4e3;
+  --contrast-large-text: 3;
+  --contrast-text: 4.5;
+  --contrast-ui: 3;
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --elevation-2: 0 4px 12px rgba(16, 24, 40, 0.10);
+  --elevation-3: 0 12px 32px rgba(16, 24, 40, 0.16);
+  --focus-ring-color: #1f5fbf;
+  --focus-ring-offset: 2px;
+  --focus-ring-width: 2px;
+  --motion-duration-base: 200ms;
+  --motion-duration-fast: 120ms;
+  --motion-duration-slow: 300ms;
+  --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-reduced-duration: 0ms;
+  --radius-full: 9999px;
+  --radius-lg: 8px;
+  --radius-md: 6px;
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --size-container-max: 1200px;
+  --size-control-height: 40px;
+  --size-sidebar: 240px;
+  --size-target-min: 44px;
+  --size-target-min-pointer: 24px;
+  --spacing-0: 0px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 24px;
+  --spacing-6: 32px;
+  --spacing-7: 48px;
+  --spacing-8: 64px;
+  --timing-loading-indicator-delay: 300ms;
+  --timing-search-debounce: 250ms;
+  --timing-toast-min: 5000ms;
+  --typography-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --typography-family-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --typography-line-height-normal: 1.5;
+  --typography-line-height-tight: 1.25;
+  --typography-measure-max: 72ch;
+  --typography-size-2xl: 24px;
+  --typography-size-3xl: 30px;
+  --typography-size-lg: 18px;
+  --typography-size-md: 16px;
+  --typography-size-sm: 14px;
+  --typography-size-xl: 20px;
+  --typography-size-xs: 12px;
+  --typography-weight-medium: 500;
+  --typography-weight-regular: 400;
+  --typography-weight-semibold: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-base: 0ms;
+    --motion-duration-fast: 0ms;
+    --motion-duration-slow: 0ms;
+  }
+}

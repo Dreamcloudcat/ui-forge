@@ -4,7 +4,10 @@
   "version": "0.2.0",
   "description": "UI design knowledge base and agent skill that makes AI agents produce task-first, accessible, state-complete UI.",
   "license": "MIT",
-  "coreOrder": ["core/ui-rules.md", "core/anti-patterns.md"],
+  "coreOrder": [
+    "core/ui-rules.md",
+    "core/anti-patterns.md"
+  ],
   "sources": {
     "core": "core",
     "knowledge": "knowledge",
@@ -15,7 +18,17 @@
   "outputs": {
     "knowledge": "dist/ui-knowledge.md",
     "skill": "dist/ui-skill.md",
-    "adapters": "dist/adapters"
+    "adapters": "dist/adapters",
+    "site": "_site"
   },
-  "adapters": ["claude", "cursor", "codex", "chatgpt", "gemini", "generic"]
+  "adapters": [
+    "claude",
+    "cursor",
+    "codex",
+    "chatgpt",
+    "gemini",
+    "generic"
+  ],
+  "repository": "https://github.com/Dreamcloudcat/ui-forge",
+  "homepage": "https://dreamcloudcat.github.io/ui-forge/"
 }

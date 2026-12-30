@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoices · UI Forge demo (data table)</title>
+  <meta name="ui-forge:pattern" content="data-table">
+  <link rel="stylesheet" href="../../dist/tokens.css">
+  <link rel="stylesheet" href="_shared.css">
+  <style>
+    .page { max-width: var(--size-container-max); margin: 0 auto; padding: var(--spacing-5) var(--spacing-4) var(--spacing-8); }
+    .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--spacing-3); margin-bottom: var(--spacing-5); }
+    .head p { margin-top: var(--spacing-1); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: var(--spacing-3); align-items: end; margin-bottom: var(--spacing-3); }
+    .toolbar .field { flex: 1 1 240px; max-width: 360px; }
+    .bulk {
+      display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3);
+      padding: var(--spacing-2) var(--spacing-3); margin-bottom: var(--spacing-3);
+      border: 1px solid var(--color-accent); border-radius: var(--radius-md); background: var(--color-accent-subtle);
+      font-size: var(--typography-size-sm);
+    }
+    .bulk strong { margin-right: auto; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: var(--typography-size-sm); }
+    caption { text-align: left; }
+    th, td { padding: var(--spacing-2) var(--spacing-3); border-bottom: 1px solid var(--color-border); text-align: left; white-space: nowrap; height: var(--size-control-height); }
+    thead th { position: sticky; top: 0; background: var(--color-surface-subtle); font-weight: var(--typography-weight-semibold); }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--color-surface-subtle); }
+    tbody tr[aria-selected="true"] { background: var(--color-accent-subtle); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .sort { all: unset; cursor: pointer; display: inline-flex; gap: var(--spacing-1); align-items: center; border-radius: var(--radius-sm); }
+    .sort:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+    .sort .dir { color: var(--color-text-muted); font-size: var(--typography-size-xs); min-width: 1.5em; }
+    th[aria-sort] .sort .dir { color: var(--color-accent); }
+    .check { width: 44px; }
+    .check input { width: 18px; height: 18px; accent-color: var(--color-accent); }
+    .status { display: inline-flex; align-items: center; gap: var(--spacing-1); }
+    .status::before { content: ""; width: 8px; height: 8px; border-radius: var(--radius-full); background: currentColor; }
+    .status[data-s="Paid"] { color: var(--color-success); }
+    .status[data-s="Overdue"] { color: var(--color-danger); }
+    .status[data-s="Draft"] { color: var(--color-text-muted); }
+    .status[data-s="Sent"] { color: var(--color-warning); }
+    .footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--spacing-3); margin-top: var(--spacing-3); font-size: var(--typography-size-sm); }
+    .pager { display: flex; gap: var(--spacing-2); }
+    .empty { padding: var(--spacing-7) var(--spacing-4); text-align: center; display: grid; gap: var(--spacing-3); justify-items: center; max-width: 480px; margin: 0 auto; }
+    .skel-row td .skeleton { width: 70%; }
+    .toast { position: fixed; left: var(--spacing-4); bottom: var(--spacing-4); max-width: 360px; box-shadow: var(--elevation-2); display: flex; align-items: center; gap: var(--spacing-3); }
+
+    /* Below 640px: rows become stacked label-value lists. */
+    @container page (max-width: 639.98px) {
+      .stack thead { display: none; }
+      .stack, .stack tbody, .stack tr, .stack td { display: block; width: 100%; }
+      .stack tr { padding: var(--spacing-3); border-bottom: 1px solid var(--color-border); display: grid; grid-template-columns: auto 1fr; gap: var(--spacing-1) var(--spacing-3); }
+      .stack td { border: 0; padding: 0; height: auto; white-space: normal; text-align: left; }
+      .stack td.check { grid-row: span 5; width: auto; }
+      .stack td[data-label]::before { content: attr(data-label) ": "; color: var(--color-text-muted); }
+      .stack td.id-cell { font-weight: var(--typography-weight-semibold); }
+      .stack td.id-cell::before { content: none; }
+      .toast { right: var(--spacing-4); max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="state-bar" role="region" aria-label="Demo controls"></div>
+
+  <main id="main" class="page">
+    <div class="head">
+      <div>
+        <h1 id="table-title">Invoices</h1>
+        <p class="muted small" id="count" aria-live="polite"></p>
+      </div>
+      <a class="btn btn-primary" href="#new">Create invoice</a>
+    </div>
+
+    <form class="toolbar" role="search" id="search-form" onsubmit="return false">
+      <div class="field">
+        <label for="q">Search invoices</label>
+        <input class="input" id="q" type="search" placeholder="Customer or number" autocomplete="off">
+      </div>
+      <div class="field" style="flex:0 0 auto">
+        <label for="status-filter">Status</label>
+        <select class="input" id="status-filter">
+          <option value="">All</option><option>Draft</option><option>Sent</option><option>Paid</option><option>Overdue</option>
+        </select>
+      </div>
+    </form>
+
+    <div class="bulk" id="bulk" role="region" aria-label="Bulk actions" hidden>
+      <strong id="bulk-count"></strong>
+      <button class="btn" type="button" id="bulk-remind">Send reminder</button>
+      <button class="btn" type="button" id="bulk-archive">Archive</button>
+      <button class="btn btn-text" type="button" id="bulk-clear">Clear selection</button>
+    </div>
+
+    <div id="error" class="notice" data-tone="danger" role="alert" hidden>
+      <strong>Couldn't load invoices.</strong>
+      <p class="small">The connection timed out. Your filters are kept.</p>
+      <div><button class="btn" type="button" id="retry">Retry loading invoices</button></div>
+    </div>
+
+    <div class="table-wrap" id="wrap">
+      <table class="stack" aria-labelledby="table-title">
+        <thead>
+          <tr>
+            <th class="check" scope="col"><input type="checkbox" id="select-all" aria-label="Select all invoices on this page"></th>
+            <th scope="col" data-key="id"><button class="sort" type="button">Number <span class="dir" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="customer"><button class="sort" type="button">Customer <span class="dir" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="status"><button class="sort" type="button">Status <span class="dir" aria-hidden="true"></span></button></th>
+            <th scope="col" data-key="due"><button class="sort" type="button">Due <span class="dir" aria-hidden="true"></span></button></th>
+            <th scope="col" class="num" data-key="amount"><button class="sort" type="button">Amount <span class="dir" aria-hidden="true"></span></button></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden></div>
+    </div>
+
+    <div class="footer" id="footer">
+      <span class="muted" id="range"></span>
+      <nav class="pager" aria-label="Pagination">
+        <a class="btn" href="#page-1" aria-disabled="true" aria-current="page">Previous</a>
+        <a class="btn" href="#page-2">Next</a>
+      </nav>
+    </div>
+  </main>
+
+  <div id="toast" class="notice toast" data-tone="success" role="status" hidden>
+    <span id="toast-text"></span>
+    <button class="btn btn-text" type="button" id="undo">Undo</button>
+  </div>
+
+  <script>
+    const DATA = [
+      { id: 'INV-2051', customer: 'Northwind Traders', status: 'Overdue', due: '2026-12-02', amount: 4820.00 },
+      { id: 'INV-2058', customer: 'Fabrikam Logistics', status: 'Sent', due: '2027-01-09', amount: 12450.50 },
+      { id: 'INV-2049', customer: 'Contoso Pharmaceuticals Europe GmbH', status: 'Paid', due: '2026-11-28', amount: 980.00 },
+      { id: 'INV-2060', customer: 'Tailspin Toys', status: 'Draft', due: '2027-01-15', amount: 2310.75 },
+      { id: 'INV-2054', customer: 'Alpine Ski House', status: 'Paid', due: '2026-12-18', amount: 640.00 },
+      { id: 'INV-2056', customer: 'Wide World Importers', status: 'Overdue', due: '2026-12-11', amount: 7395.20 },
+      { id: 'INV-2059', customer: 'Litware Inc.', status: 'Sent', due: '2027-01-12', amount: 1500.00 },
+    ];
+    const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    const date = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const $ = (id) => document.getElementById(id);
+    let rows = DATA.slice(), sort = { key: 'due', dir: 'ascending' }, selected = new Set(), archived = [];
+
+    window.DEMO_STATES = [
+      { id: 'populated', label: 'Populated', note: 'Sort by any header. Select rows to see bulk actions. Numbers are right-aligned with tabular figures.' },
+      { id: 'loading', label: 'Loading', note: 'Header stays; 5 skeleton rows at full height appear only after 300 ms.' },
+      { id: 'empty', label: 'Empty', note: 'First use: says why it is empty and offers the one action that fills it.' },
+      { id: 'no-results', label: 'No results', note: 'Different copy from first use: echoes the filter and offers to clear it.' },
+      { id: 'error', label: 'Error', note: 'Says what failed, keeps filters, offers a specific retry.' },
+      { id: 'disabled', label: 'Disabled', note: 'Read-only role: checkboxes and bulk actions are removed, not greyed out.' },
+      { id: 'success', label: 'Success', note: 'After a bulk action: a status message with Undo stays for at least 5 seconds.' },
+      { id: 'focus', label: 'Focus', note: 'Tab moves through sort buttons, checkboxes, and links in reading order, each with a visible ring.' },
+      { id: 'mobile', label: 'Mobile', note: 'Below 640 px each row becomes a stacked list item with label-value pairs.' },
+    ];
+
+    function compare(a, b) {
+      const k = sort.key, x = a[k], y = b[k];
+      const r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y));
+      return sort.dir === 'ascending' ? r : -r;
+    }
+
+    function render(list, { readOnly = false } = {}) {
+      $('rows').innerHTML = '';
+      for (const r of list.slice().sort(compare)) {
+        const tr = document.createElement('tr');
+        tr.setAttribute('aria-selected', String(selected.has(r.id)));
+        tr.innerHTML = `
+          <td class="check">${readOnly ? '' : `<input type="checkbox" data-id="${r.id}" aria-label="Select invoice ${r.id}" ${selected.has(r.id) ? 'checked' : ''}>`}</td>
+          <td class="id-cell"><a href="#${r.id}">${r.id}</a></td>
+          <td data-label="Customer" title="${r.customer}">${r.customer}</td>
+          <td data-label="Status"><span class="status" data-s="${r.status}">${r.status}</span></td>
+          <td data-label="Due"><time datetime="${r.due}">${date.format(new Date(r.due + 'T00:00:00'))}</time></td>
+          <td data-label="Amount" class="num">${money.format(r.amount)}</td>`;
+        $('rows').append(tr);
+      }
+      document.querySelectorAll('thead th[data-key]').forEach((th) => {
+        const on = th.dataset.key === sort.key;
+        if (on) th.setAttribute('aria-sort', sort.dir); else th.removeAttribute('aria-sort');
+        th.querySelector('.dir').textContent = on ? (sort.dir === 'ascending' ? '▲' : '▼') : '';
+      });
+      $('select-all').closest('th').style.visibility = readOnly ? 'hidden' : '';
+      $('count').textContent = `${list.length} invoice${list.length === 1 ? '' : 's'}`;
+      $('range').textContent = list.length ? `1–${list.length} of ${list.length}` : '';
+      updateBulk(readOnly);
+    }
+
+    function updateBulk(readOnly) {
+      const n = selected.size;
+      $('bulk').hidden = readOnly || n === 0;
+      $('bulk-count').textContent = `${n} selected`;
+      const all = $('select-all');
+      all.checked = n > 0 && n === rows.length;
+      all.indeterminate = n > 0 && n < rows.length;
+    }
+
+    function showEmpty(kind) {
+      $('rows').innerHTML = '';
+      $('empty').hidden = false;
+      $('footer').hidden = true;
+      $('empty').innerHTML = kind === 'first'
+        ? `<h2>No invoices yet</h2><p class="muted">Invoices you create or import appear here, with their status and due date.</p><a class="btn btn-primary" href="#new">Create invoice</a>`
+        : `<h2>No invoices match “Acme”</h2><p class="muted">Try a different customer name or invoice number.</p><button class="btn" type="button" id="clear-filters">Clear search</button>`;
+      $('count').textContent = '0 invoices';
+      const clear = document.getElementById('clear-filters');
+      if (clear) clear.addEventListener('click', () => { $('q').value = ''; window.renderState('populated'); });
+    }
+
+    function showToast(text) {
+      $('toast-text').textContent = text;
+      $('toast').hidden = false;
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => ($('toast').hidden = true), 8000);
+    }
+
+    window.renderState = function (id) {
+      $('empty').hidden = true; $('error').hidden = true; $('footer').hidden = false; $('toast').hidden = true;
+      $('wrap').removeAttribute('aria-busy'); $('wrap').hidden = false;
+      selected.clear(); rows = DATA.slice(); archived = [];
+      $('q').value = id === 'no-results' ? 'Acme' : '';
+      if (id === 'loading') {
+        $('wrap').setAttribute('aria-busy', 'true');
+        $('rows').innerHTML = Array.from({ length: 5 }, () => `<tr class="skel-row">${'<td><span class="skeleton"></span></td>'.repeat(6)}</tr>`).join('');
+        $('count').textContent = 'Loading invoices…'; $('range').textContent = ''; updateBulk(true);
+        return;
+      }
+      if (id === 'empty') return showEmpty('first');
+      if (id === 'no-results') return showEmpty('none');
+      if (id === 'error') { $('error').hidden = false; $('rows').innerHTML = ''; $('wrap').hidden = true; $('footer').hidden = true; $('count').textContent = ''; return; }
+      if (id === 'disabled') return render(rows, { readOnly: true });
+      if (id === 'focus') { render(rows); return window.demoFocus(document.querySelector('thead .sort')); }
+      if (id === 'success') {
+        archived = rows.filter((r) => r.status === 'Paid');
+        rows = rows.filter((r) => r.status !== 'Paid');
+        render(rows);
+        return showToast(`${archived.length} invoices archived`);
+      }
+      render(rows);
+    };
+
+    document.querySelector('thead').addEventListener('click', (e) => {
+      const th = e.target.closest('th[data-key]');
+      if (!th) return;
+      sort = { key: th.dataset.key, dir: sort.key === th.dataset.key && sort.dir === 'ascending' ? 'descending' : 'ascending' };
+      render(rows, { readOnly: document.documentElement.dataset.state === 'disabled' });
+    });
+    $('rows').addEventListener('change', (e) => {
+      const id = e.target.dataset.id; if (!id) return;
+      e.target.checked ? selected.add(id) : selected.delete(id);
+      e.target.closest('tr').setAttribute('aria-selected', String(e.target.checked));
+      updateBulk(false);
+    });
+    $('select-all').addEventListener('change', (e) => {
+      selected = new Set(e.target.checked ? rows.map((r) => r.id) : []);
+      render(rows);
+    });
+    $('bulk-clear').addEventListener('click', () => { selected.clear(); render(rows); });
+    $('bulk-archive').addEventListener('click', () => {
+      archived = rows.filter((r) => selected.has(r.id));
+      if (!archived.length || !confirm(`Archive ${archived.length} invoice${archived.length === 1 ? '' : 's'}?`)) return;
+      rows = rows.filter((r) => !selected.has(r.id)); selected.clear(); render(rows);
+      showToast(`${archived.length} invoice${archived.length === 1 ? '' : 's'} archived`);
+    });
+    $('bulk-remind').addEventListener('click', () => { showToast(`Reminder sent for ${selected.size} invoice${selected.size === 1 ? '' : 's'}`); $('undo').hidden = true; });
+    $('undo').addEventListener('click', () => { rows = rows.concat(archived); archived = []; $('toast').hidden = true; render(rows); });
+    $('retry').addEventListener('click', () => window.renderState('populated'));
+    $('toast').addEventListener('mouseenter', () => clearTimeout(showToast.t));
+    $('toast').addEventListener('focusin', () => clearTimeout(showToast.t));
+    let debounce;
+    function filter() {
+      const q = $('q').value.trim().toLowerCase(), s = $('status-filter').value;
+      rows = DATA.filter((r) => (!q || r.id.toLowerCase().includes(q) || r.customer.toLowerCase().includes(q)) && (!s || r.status === s));
+      $('empty').hidden = true; $('footer').hidden = false;
+      if (!rows.length) {
+        $('rows').innerHTML = ''; $('empty').hidden = false; $('footer').hidden = true;
+        $('empty').innerHTML = `<h2>No invoices match these filters</h2><p class="muted">Try a different search or status.</p><button class="btn" type="button" id="clear-filters">Clear filters</button>`;
+        document.getElementById('clear-filters').addEventListener('click', () => { $('q').value = ''; $('status-filter').value = ''; filter(); });
+        $('count').textContent = '0 invoices';
+        return;
+      }
+      render(rows);
+    }
+    $('q').addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(filter, 250); });
+    $('status-filter').addEventListener('change', filter);
+  </script>
+  <script src="_states.js"></script>
+</body>
+</html>

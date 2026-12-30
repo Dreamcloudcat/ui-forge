@@ -2,6 +2,8 @@
 
 UI Forge is a UI design knowledge base and agent skill. It makes Claude, ChatGPT, Gemini, Cursor, Codex, and other agents that accept Markdown instructions produce UI that starts from the user's task, covers every interaction state, works with the keyboard, and ships as minimal runnable code.
 
+**Site:** <https://dreamcloudcat.github.io/ui-forge/> shows live demos you can switch through all eight states, plus every pattern card, rule, and token.
+
 ## What it contains
 
 | Path | Contents |
@@ -13,6 +15,8 @@ UI Forge is a UI design knowledge base and agent skill. It makes Claude, ChatGPT
 | `tokens/tokens.json` | Default design tokens, the single source for every default value |
 | `schemas/ui-spec.schema.json` | JSON Schema for a machine-readable design spec |
 | `adapters/` | Install templates for each platform |
+| `examples/` | A sample design spec and the live demos shown on the site |
+| `site/` | Site styles, script, and font |
 | `dist/` | Generated files. Do not edit. |
 
 ## Install
@@ -53,9 +57,11 @@ npm run check
 | Script | What it does |
 | --- | --- |
 | `npm run build` | Generates `dist/` from sources |
-| `npm run validate` | Checks sources, pattern structure, ids, tokens, schema, and that `dist/` is current |
+| `npm run validate` | Checks sources, pattern structure, ids, tokens, color contrast, schema, example specs, and that `dist/` is current |
 | `npm test` | Runs `node --test` |
-| `npm run check` | All three in order |
+| `npm run site` | Builds the website into `_site/` |
+| `npm run preview` | Serves `_site/` at <http://127.0.0.1:4173/ui-forge/> |
+| `npm run check` | Build, validate, test, then site, in order |
 | `npm run release:prepare` | Builds `release/ui-forge-v<version>/` with zip and sha256 |
 
 Architecture: [docs/architecture.md](docs/architecture.md). Release process: [docs/release.md](docs/release.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).

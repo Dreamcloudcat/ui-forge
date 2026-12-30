@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { REPO_ROOT } from './lib.mjs';
 
-const COPY = ['manifest.json', 'package.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'core', 'knowledge', 'skill', 'adapters', 'tokens', 'schemas', 'src', 'docs'];
+const COPY = ['manifest.json', 'package.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'core', 'knowledge', 'skill', 'adapters', 'tokens', 'schemas', 'src', 'docs', 'examples', 'site'];
 
 /** Copy the repository sources into a fresh temp directory. Caller must call cleanup(). */
 export function makeFixture() {

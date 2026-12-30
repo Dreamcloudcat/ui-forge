@@ -38,6 +38,13 @@ npm run check
 5. Every id in `anti_patterns` must be a `##` heading in `core/anti-patterns.md`.
 6. Run `npm run check`.
 
+## Adding a live demo
+
+1. Add `examples/demos/<name>.html`. Link `../../dist/tokens.css`, `_shared.css`, and `_states.js`, and use token variables instead of literal values.
+2. Add `<meta name="ui-forge:pattern" content="<pattern id>">` and a `<title>` of the form `Screen name · UI Forge demo`.
+3. Set `window.DEMO_STATES` to one entry per state (`loading`, `empty`, `populated`, `error`, `disabled`, `success`, `focus`, `mobile`), each with a one-sentence `note`, and define `window.renderState(id)`.
+4. Run `npm run site && npm run preview` and step through every state, including Mobile.
+
 ## Pull requests
 
 - One topic per pull request.

@@ -148,3 +148,112 @@ export function sha256(data) {
 export function slugify(text) {
   return text.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
 }
+
+/** CSS custom property name for a flat token key: 'typography.size.md' -> '--typography-size-md'. */
+export function cssVarName(key) {
+  return `--${key.replace(/\./g, '-')}`;
+}
+
+/** Render flat tokens as a :root block of CSS custom properties, plus the reduced-motion override. */
+export function tokensToCss(flat, version) {
+  const keys = Object.keys(flat).sort(compareStrings);
+  const lines = keys.map((k) => `  ${cssVarName(k)}: ${flat[k]};`);
+  const motion = keys.filter((k) => k.startsWith('motion.duration.'));
+  const reduced = flat['motion.reduced.duration'] ?? '0ms';
+  return [
+    `/* UI Forge v${version} design tokens. Generated from tokens/tokens.json by src/build-context.mjs. Do not edit. */`,
+    ':root {',
+    ...lines,
+    '}',
+    '',
+    '@media (prefers-reduced-motion: reduce) {',
+    '  :root {',
+    ...motion.map((k) => `    ${cssVarName(k)}: ${reduced};`),
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+}
+
+/** WCAG 2.x contrast ratio between two #rrggbb colors. */
+export function contrastRatio(a, b) {
+  const lum = (hex) => {
+    const m = /^#([0-9a-f]{6})$/i.exec(hex);
+    if (!m) throw new Error(`contrastRatio needs #rrggbb, got "${hex}"`);
+    const [r, g, bl] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Validate data against the JSON Schema subset used in schemas/: type, enum, required, properties,
+ * additionalProperties (false or schema), items, minItems, uniqueItems, minLength, minimum, $ref to #/$defs.
+ * Returns a list of "path: message" strings.
+ */
+export function validateSchema(schema, data, root = schema, path = '$') {
+  if (schema.$ref) {
+    const m = /^#\/\$defs\/(.+)$/.exec(schema.$ref);
+    if (!m || !root.$defs?.[m[1]]) return [`${path}: unresolvable $ref ${schema.$ref}`];
+    return validateSchema(root.$defs[m[1]], data, root, path);
+  }
+  const errors = [];
+  const typeOf = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v);
+  if (schema.type) {
+    const types = [].concat(schema.type);
+    const actual = typeOf(data);
+    const ok = types.some((t) => t === actual || (t === 'number' && actual === 'integer'));
+    if (!ok) return [`${path}: expected ${types.join(' or ')}, got ${actual}`];
+  }
+  if (schema.enum && !schema.enum.includes(data)) errors.push(`${path}: "${data}" is not one of ${schema.enum.join(', ')}`);
+  if (typeof data === 'string' && schema.minLength && data.length < schema.minLength) {
+    errors.push(`${path}: shorter than ${schema.minLength} characters`);
+  }
+  if (typeof data === 'number' && schema.minimum !== undefined && data < schema.minimum) {
+    errors.push(`${path}: ${data} is below minimum ${schema.minimum}`);
+  }
+  if (Array.isArray(data)) {
+    if (schema.minItems && data.length < schema.minItems) errors.push(`${path}: needs at least ${schema.minItems} item(s)`);
+    if (schema.uniqueItems && new Set(data.map((d) => JSON.stringify(d))).size !== data.length) errors.push(`${path}: items are not unique`);
+    if (schema.items) data.forEach((item, i) => errors.push(...validateSchema(schema.items, item, root, `${path}[${i}]`)));
+  }
+  if (data && typeof data === 'object' && !Array.isArray(data)) {
+    for (const key of schema.required || []) if (!(key in data)) errors.push(`${path}: missing required "${key}"`);
+    const props = schema.properties || {};
+    for (const [key, value] of Object.entries(data)) {
+      if (key in props) errors.push(...validateSchema(props[key], value, root, `${path}.${key}`));
+      else if (schema.additionalProperties === false) errors.push(`${path}: unknown property "${key}"`);
+      else if (schema.additionalProperties && typeof schema.additionalProperties === 'object') {
+        errors.push(...validateSchema(schema.additionalProperties, value, root, `${path}.${key}`));
+      }
+    }
+  }
+  return errors;
+}
+
+/** Text of a "## name" section until the next h2, or null if absent. Ignores headings inside code fences. */
+export function sectionText(body, name) {
+  const lines = body.split('\n');
+  let inFence = false;
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s*(```|~~~)/.test(lines[i])) inFence = !inFence;
+    if (inFence) continue;
+    if (/^## /.test(lines[i])) {
+      if (start !== -1) return lines.slice(start, i).join('\n');
+      if (lines[i].slice(3).trim() === name) start = i + 1;
+    }
+  }
+  return start === -1 ? null : lines.slice(start).join('\n');
+}
+
+/** Parse the first pipe table in a Markdown snippet into an array of row objects keyed by header text. */
+export function parseTable(markdown) {
+  const rows = markdown.split('\n').filter((l) => /^\s*\|.*\|\s*$/.test(l));
+  if (rows.length < 2) return [];
+  const cells = (line) => line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
+  const header = cells(rows[0]);
+  return rows.slice(2).map((r) => Object.fromEntries(cells(r).map((c, i) => [header[i] ?? `col${i}`, c])));
+}

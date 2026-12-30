@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · UI Forge demo (authentication)</title>
+  <meta name="ui-forge:pattern" content="authentication">
+  <meta name="ui-forge:spec" content="examples/sign-in.spec.json">
+  <link rel="stylesheet" href="../../dist/tokens.css">
+  <link rel="stylesheet" href="_shared.css">
+  <style>
+    body { background: var(--color-surface-subtle); min-height: 100vh; }
+    .page { max-width: 400px; margin: 0 auto; padding: var(--spacing-6) var(--spacing-4) var(--spacing-8); }
+    @container page (min-width: 640px) { .page { padding-top: var(--spacing-8); } }
+    .brand { font-weight: var(--typography-weight-semibold); font-size: var(--typography-size-sm); color: var(--color-text-muted); margin-bottom: var(--spacing-5); }
+    .panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--spacing-5); }
+    @container page (min-width: 640px) { .panel { padding: var(--spacing-6); } }
+    form { display: grid; gap: var(--spacing-4); margin-top: var(--spacing-5); }
+    .label-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-3); }
+    .password-wrap { position: relative; }
+    .password-wrap .input { padding-right: 76px; }
+    .reveal { position: absolute; right: var(--spacing-1); top: 50%; transform: translateY(-50%); min-height: 32px; }
+    .submit { width: 100%; margin-top: var(--spacing-1); }
+    .switch { margin-top: var(--spacing-5); text-align: center; font-size: var(--typography-size-sm); }
+    .done { display: grid; gap: var(--spacing-3); }
+  </style>
+</head>
+<body>
+  <div class="state-bar" role="region" aria-label="Demo controls"></div>
+
+  <div class="page">
+    <header class="brand">Ledgerline</header>
+    <main id="main" class="panel">
+      <h1 id="title">Sign in</h1>
+
+      <div id="error-summary" class="notice" data-tone="danger" role="alert" tabindex="-1" hidden>
+        <strong>Email or password is incorrect.</strong>
+        <p class="small">Check both and try again, or <a href="#reset">reset your password</a>.</p>
+      </div>
+
+      <div id="locked" class="notice" data-tone="warning" role="alert" hidden>
+        <strong>Too many attempts.</strong>
+        <p class="small">Try again in 5 minutes, or <a href="#reset">reset your password</a> now.</p>
+      </div>
+
+      <form id="form" novalidate aria-labelledby="title">
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="username" required spellcheck="false">
+          <p class="field-error" id="email-error" hidden>Enter an email address like name@company.com</p>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="password">Password</label>
+            <a class="small" href="#reset">Forgot password?</a>
+          </div>
+          <div class="password-wrap">
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+            <button class="btn btn-text reveal" type="button" id="reveal" aria-pressed="false" aria-controls="password">Show</button>
+          </div>
+          <p class="field-error" id="password-error" hidden>Enter your password</p>
+        </div>
+
+        <button class="btn btn-primary submit" type="submit" id="submit">Sign in</button>
+      </form>
+
+      <div id="done" class="done" role="status" hidden>
+        <p><strong>Signed in.</strong> Taking you to Invoices…</p>
+        <p class="small muted">If nothing happens, <a href="#invoices">open Invoices</a>.</p>
+      </div>
+
+      <p class="switch muted" id="switch">New to Ledgerline? <a href="#signup">Create an account</a></p>
+    </main>
+  </div>
+
+  <script>
+    window.DEMO_STATES = [
+      { id: 'empty', label: 'Empty', note: 'Fresh page. Email has focus because signing in is the only task here.' },
+      { id: 'populated', label: 'Populated', note: 'Password manager filled both fields. Show toggles the password.' },
+      { id: 'loading', label: 'Loading', note: 'Submit shows progress and blocks a second submit. Fields stay readable.' },
+      { id: 'error', label: 'Error', note: 'Summary takes focus. Email is kept. The message does not reveal whether the account exists.' },
+      { id: 'disabled', label: 'Locked', note: 'Submit is never disabled for validation. A lockout explains how long to wait.' },
+      { id: 'success', label: 'Success', note: 'Confirms and redirects to the page the user asked for.' },
+      { id: 'focus', label: 'Focus', note: 'Press Tab: every control shows a 2px ring with a 2px offset.' },
+      { id: 'mobile', label: 'Mobile', note: 'At 375 px the form and submit stay above the on-screen keyboard.' },
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const email = $('email'), password = $('password'), submit = $('submit');
+
+    function reset() {
+      ['error-summary', 'locked', 'done', 'email-error', 'password-error'].forEach((id) => ($(id).hidden = true));
+      $('form').hidden = false; $('switch').hidden = false;
+      [email, password].forEach((el) => { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); el.readOnly = false; });
+      submit.textContent = 'Sign in'; submit.removeAttribute('aria-disabled');
+    }
+
+    window.renderState = function (id) {
+      reset();
+      if (id === 'empty') { email.value = ''; password.value = ''; window.demoFocus(email); }
+      if (id === 'populated' || id === 'focus' || id === 'mobile') { email.value = 'ana.ruiz@northwind.co'; password.value = 'correct-horse-battery'; }
+      if (id === 'loading') {
+        email.value = 'ana.ruiz@northwind.co'; password.value = 'correct-horse-battery';
+        submit.textContent = 'Signing in…'; submit.setAttribute('aria-disabled', 'true');
+      }
+      if (id === 'error') {
+        email.value = 'ana.ruiz@northwind.co'; password.value = '';
+        $('error-summary').hidden = false;
+        password.setAttribute('aria-invalid', 'true');
+        window.demoFocus($('error-summary'));
+      }
+      if (id === 'disabled') { email.value = 'ana.ruiz@northwind.co'; password.value = ''; $('locked').hidden = false; }
+      if (id === 'success') { $('form').hidden = true; $('switch').hidden = true; $('done').hidden = false; }
+      if (id === 'focus') window.demoFocus(submit);
+    };
+
+    $('reveal').addEventListener('click', (e) => {
+      const show = password.type === 'password';
+      password.type = show ? 'text' : 'password';
+      e.currentTarget.setAttribute('aria-pressed', String(show));
+      e.currentTarget.textContent = show ? 'Hide' : 'Show';
+    });
+
+    $('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (submit.getAttribute('aria-disabled') === 'true') return;
+      let ok = true;
+      for (const [el, err] of [[email, 'email-error'], [password, 'password-error']]) {
+        const bad = el === email ? !/^\S+@\S+\.\S+$/.test(el.value) : !el.value;
+        $(err).hidden = !bad;
+        if (bad) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', err); if (ok) el.focus(); ok = false; }
+        else { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
+      }
+      if (!ok) return;
+      submit.textContent = 'Signing in…'; submit.setAttribute('aria-disabled', 'true');
+      setTimeout(() => { $('form').hidden = true; $('switch').hidden = true; $('done').hidden = false; }, 900);
+    });
+  </script>
+  <script src="_states.js"></script>
+</body>
+</html>

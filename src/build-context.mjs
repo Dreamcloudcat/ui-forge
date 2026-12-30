@@ -6,7 +6,7 @@ import { join, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   REPO_ROOT, readText, readJson, listFiles, parseFrontmatter, flattenTokens,
-  substituteTokens, sha256, slugify, compareStrings,
+  substituteTokens, sha256, slugify, compareStrings, tokensToCss,
 } from './lib.mjs';
 
 const GENERATOR = 'src/build-context.mjs';
@@ -115,6 +115,9 @@ export function buildAll(root = REPO_ROOT) {
     ...core.map(section).flatMap((s) => [s, '']),
   ].join('\n');
   files.set('dist/ui-skill.md', skillMd);
+
+  // tokens.css: the same tokens as CSS custom properties, for implementations and the site.
+  files.set('dist/tokens.css', tokensToCss(flat, manifest.version));
 
   // Platform adapters: adapters/<platform>/<path> templates with include markers.
   const includes = {
